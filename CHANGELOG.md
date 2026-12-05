@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.4.592 (2026-12-05)
+
+### PR [#2378](https://github.com/danielmiessler/Fabric/pull/2378) by [phatstraws](https://github.com/phatstraws) and [ksylvan](https://github.com/ksylvan): fix(template): end the week on Saturday and start the hour in local time
+
+- Fixed the `endofweek` boundary so a week now runs Sunday through Saturday instead of spanning eight days.
+- Fixed `startofhour` and `endofhour` to use local time, correcting results in zones with half-hour offsets such as India (+05:30).
+- Preserved the UTC offset when calculating repeated-hour boundaries during daylight saving fall-back.
+- Rejected relative week offsets that overflow when converted to days.
+- Documented the Sunday-through-Saturday week in the datetime plugin and added tests for repeated-hour offsets, week overflow, and calendar boundaries.
+
+## v1.4.591 (2026-12-05)
+
+### PR [#2379](https://github.com/danielmiessler/Fabric/pull/2379) by [ksylvan](https://github.com/ksylvan): feat: add SpecStream and Context.dev search, share search i18n keys
+
+- Added `--specstream_search` (SpecStream) and `--contextdev_search` (Context.dev) search plugins, both following the existing Sofya plugin pattern.
+- Consolidated the per-plugin error keys for Firecrawl, Keenable, SearchApi, Serply, and Sofya into four shared `search_*` i18n keys.
+- Removed the `*_label` i18n keys, since brand names are not translated.
+- Enabled search-only runs to start when `~/.config/fabric/.env` is missing, so keyless search works on a fresh install.
+
+## v1.4.590 (2026-12-03)
+
+### PR [#2364](https://github.com/danielmiessler/Fabric/pull/2364) by [KunalSiyag](https://github.com/KunalSiyag): feat(providers): add GMI Cloud preset
+
+- Feat(providers): add GMI Cloud preset
+
+## v1.4.589 (2026-12-04)
+
+### PR [#2376](https://github.com/danielmiessler/Fabric/pull/2376) by [xenxenxen00](https://github.com/xenxenxen00): feat(providers): add UncensoredLabs as an OpenAI-compatible provider
+
+- Added UncensoredLabs as a new OpenAI-compatible provider.
+
 ## v1.4.588 (2026-12-01)
 
 ### PR [#2372](https://github.com/danielmiessler/Fabric/pull/2372) by [tarunspandit](https://github.com/tarunspandit): feat(providers): add Infer as an OpenAI-compatible provider

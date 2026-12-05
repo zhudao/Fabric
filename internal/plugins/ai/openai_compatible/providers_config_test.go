@@ -93,6 +93,11 @@ func TestCreateClient(t *testing.T) {
 			exists:   true,
 		},
 		{
+			name:     "Existing provider - UncensoredLabs",
+			provider: "UncensoredLabs",
+			exists:   true,
+		},
+		{
 			name:     "Existing provider - Cheaper Inference",
 			provider: "Cheaper Inference",
 			exists:   true,
@@ -230,6 +235,11 @@ func TestCreateClient(t *testing.T) {
 		{
 			name:     "Existing provider - Wiro",
 			provider: "Wiro",
+			exists:   true,
+		},
+		{
+			name:     "Existing provider - GMI Cloud",
+			provider: "GMI Cloud",
 			exists:   true,
 		},
 		{
