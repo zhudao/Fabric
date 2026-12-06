@@ -283,6 +283,11 @@ var ProviderMap = map[string]ProviderConfig{
 		BaseURL:             "https://ark.cn-beijing.volces.com/api/v3",
 		ImplementsResponses: false,
 	},
+	"BF16": {
+		Name:                "BF16",
+		BaseURL:             "https://api.bf16.ai/v1",
+		ImplementsResponses: false,
+	},
 	"Cerebras": {
 		Name:                "Cerebras",
 		BaseURL:             "https://api.cerebras.ai/v1",
@@ -411,6 +416,11 @@ var ProviderMap = map[string]ProviderConfig{
 	"Morse": {
 		Name:                "Morse",
 		BaseURL:             "https://inference.trymorse.ai/v1",
+		ImplementsResponses: false,
+	},
+	"Nodecode": {
+		Name:                "Nodecode",
+		BaseURL:             "https://api.nodecode.ai/v1",
 		ImplementsResponses: false,
 	},
 	"Novita AI": {

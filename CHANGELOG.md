@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.4.594 (2026-12-05)
+
+### PR [#2381](https://github.com/danielmiessler/Fabric/pull/2381) by [ThomShark](https://github.com/ThomShark): feat(providers): add Nodecode as an OpenAI-compatible provider
+
+- Added Nodecode as a new OpenAI-compatible provider.
+
+## v1.4.593 (2026-12-05)
+
+### PR [#2380](https://github.com/danielmiessler/Fabric/pull/2380) by [FiendSaws](https://github.com/FiendSaws): feat(providers): add BF16 (bf16.ai) as an OpenAI-compatible provider
+
+- Feat(providers): add BF16 (bf16.ai) as an OpenAI-compatible provider
+
 ## v1.4.592 (2026-12-05)
 
 ### PR [#2378](https://github.com/danielmiessler/Fabric/pull/2378) by [phatstraws](https://github.com/phatstraws) and [ksylvan](https://github.com/ksylvan): fix(template): end the week on Saturday and start the hour in local time

@@ -369,6 +369,7 @@ Fabric supports a wide range of AI providers:
 - API Route
 - Apple Foundation Models (local, macOS 27 or later: run `sudo fm license` once, then `fm serve --port 1976`; no API key; select it once in `fabric -S` to enable it)
 - AtmoRouter
+- BF16
 - Cerebras
 - cheapaimodel
 - llm.buzz
@@ -389,6 +390,7 @@ Fabric supports a wide range of AI providers:
 - MiniMax
 - Mistral
 - Morse
+- Nodecode
 - Novita AI
 - Obscurify AI
 - OpenCode Go
