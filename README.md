@@ -392,6 +392,7 @@ Fabric supports a wide range of AI providers:
 - llm.buzz
 - LLMTR
 - LowRefusal
+- Lunomi
 - MiniMax
 - Mistral
 - Morse
@@ -405,6 +406,7 @@ Fabric supports a wide range of AI providers:
 - OrcaRouter
 - OVHcloud
 - Pzero
+- Rapid-MLX
 - Requesty
 - RuAPI
 - SiliconCloud

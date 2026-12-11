@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.4.599 (2026-12-11)
+
+### PR [#2361](https://github.com/danielmiessler/Fabric/pull/2361) by [raullenchai](https://github.com/raullenchai): feat(providers): add Rapid-MLX as an OpenAI-compatible provider
+
+- Added Rapid-MLX, a local inference server for Apple Silicon, as an OpenAI-compatible provider with the default base URL `http://localhost:8000/v1` and an optional API key (`RAPID_MLX_API_KEY`).
+- Added a `TestCreateClient` case for Rapid-MLX and extended `TestIsConfiguredOptionalKey` to cover it.
+- Updated the README provider lists (English, Chinese, Arabic) to document Rapid-MLX.
+
+## v1.4.598 (2026-12-11)
+
+### PR [#2395](https://github.com/danielmiessler/Fabric/pull/2395) by [slatesys](https://github.com/slatesys): feat(providers): add Lunomi as an OpenAI-compatible provider
+
+- Feat(providers): add Lunomi as an OpenAI-compatible provider
+
+## v1.4.597 (2026-12-11)
+
+### PR [#2399](https://github.com/danielmiessler/Fabric/pull/2399) by [simplast](https://github.com/simplast): fix(codex): send the web_search tool type the Codex backend accepts
+
+- Fixed the Codex vendor to send the `web_search` tool type instead of `web_search_preview`, resolving HTTP 400 errors when running `fabric --search` (refs #2398).
+- Added a unit test that verifies the shape of the Codex Responses request.
+
 ## v1.4.596 (2026-12-08)
 
 ### PR [#2393](https://github.com/danielmiessler/Fabric/pull/2393) by [sachinkrgarg](https://github.com/sachinkrgarg): feat(providers): add Atlara as an OpenAI-compatible provider

@@ -427,6 +427,11 @@ var ProviderMap = map[string]ProviderConfig{
 		BaseURL:             "https://lowrefusal.com/v1",
 		ImplementsResponses: false,
 	},
+	"Lunomi": {
+		Name:                "Lunomi",
+		BaseURL:             "https://api.lunomi.io/v1",
+		ImplementsResponses: false,
+	},
 	"Mammouth": {
 		Name:                "Mammouth",
 		BaseURL:             "https://api.mammouth.ai/v1",
@@ -506,6 +511,12 @@ var ProviderMap = map[string]ProviderConfig{
 		Name:                "Pzero",
 		BaseURL:             "https://api.pzero.studio/v1",
 		ImplementsResponses: false,
+	},
+	"Rapid-MLX": {
+		Name:                "Rapid-MLX",
+		BaseURL:             "http://localhost:8000/v1",
+		ImplementsResponses: false,
+		ApiKeyOptional:      true,
 	},
 	"Requesty": {
 		Name:                "Requesty",
