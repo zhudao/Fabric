@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.4.601 (2026-12-10)
+
+### PR [#2401](https://github.com/danielmiessler/Fabric/pull/2401) by [nurlanmnn](https://github.com/nurlanmnn): fix(domain): ignore brackets inside JSON strings when parsing file changes
+
+- Fix(domain): ignore brackets inside JSON strings when parsing file changes
+
+## v1.4.600 (2026-12-11)
+
+### PR [#2403](https://github.com/danielmiessler/Fabric/pull/2403) by [airub-ru](https://github.com/airub-ru): feat(providers): add airub as an OpenAI-compatible provider
+
+- Added airub as an OpenAI-compatible provider, including a new ProviderMap entry with the base URL `https://api.airub.ru/v1` and authentication via the `AIRUB_API_KEY` environment variable.
+- Added a `TestCreateClient` test case covering the new airub provider.
+- Updated the README provider lists (English, Chinese, Arabic) to document airub.
+
 ## v1.4.599 (2026-12-11)
 
 ### PR [#2361](https://github.com/danielmiessler/Fabric/pull/2361) by [raullenchai](https://github.com/raullenchai): feat(providers): add Rapid-MLX as an OpenAI-compatible provider
