@@ -315,9 +315,11 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - DigitalOcean
 - Eden AI
 - Fluence
+- GenMagic
 - GMI Cloud
 - GrokAI
 - Groq
+- Hopscotch
 - Hostinger Router
 - Impact Relay
 - Infer
@@ -332,6 +334,7 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - Mistral
 - Morse
 - Nodecode
+- NotHoly
 - Novita AI
 - OpenCode Go
 - OpenCode Zen
@@ -343,6 +346,7 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - Rapid-MLX
 - Requesty
 - RuAPI
+- Scrokroad
 - SiliconCloud
 - Straitly
 - Synap

@@ -363,9 +363,19 @@ var ProviderMap = map[string]ProviderConfig{
 		BaseURL:             "https://futurmix.ai/v1",
 		ImplementsResponses: false,
 	},
+	"GenMagic": {
+		Name:                "GenMagic",
+		BaseURL:             "https://genmagic.co/api/v1",
+		ImplementsResponses: false,
+	},
 	"GMI Cloud": {
 		Name:                "GMI Cloud",
 		BaseURL:             "https://api.gmi-serving.com/v1",
+		ImplementsResponses: false,
+	},
+	"Hopscotch": {
+		Name:                "Hopscotch",
+		BaseURL:             "https://api.hopscotchlabs.ai/v1",
 		ImplementsResponses: false,
 	},
 	"Hostinger Router": {
@@ -468,6 +478,11 @@ var ProviderMap = map[string]ProviderConfig{
 		BaseURL:             "https://api.nodecode.ai/v1",
 		ImplementsResponses: false,
 	},
+	"NotHoly": {
+		Name:                "NotHoly",
+		BaseURL:             "https://api.notholy.com/v1",
+		ImplementsResponses: false,
+	},
 	"Novita AI": {
 		Name:                "Novita AI",
 		BaseURL:             "https://api.novita.ai/openai/v1",
@@ -546,6 +561,11 @@ var ProviderMap = map[string]ProviderConfig{
 	"Runcrate": {
 		Name:                "Runcrate",
 		BaseURL:             "https://api.runcrate.ai/v1",
+		ImplementsResponses: false,
+	},
+	"Scrokroad": {
+		Name:                "Scrokroad",
+		BaseURL:             "https://api.scrokroad.com/v1",
 		ImplementsResponses: false,
 	},
 	"SiliconCloud": {
