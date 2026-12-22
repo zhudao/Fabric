@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.4.623 (2026-12-21)
+
+### PR [#2436](https://github.com/danielmiessler/Fabric/pull/2436) by [BullModel](https://github.com/BullModel): feat(providers): add BullModel as an OpenAI-compatible provider
+
+- Feat(providers): add BullModel OpenAI-compatible provider
+
+## v1.4.622 (2026-12-20)
+
+### PR [#2433](https://github.com/danielmiessler/Fabric/pull/2433) by [skssingh-source](https://github.com/skssingh-source): fix: return valid JSON from the Ollama /api/version endpoint
+
+- Fix: return valid JSON from the Ollama-compatible `/api/version` endpoint and correct the start command in the README
+
+## v1.4.621 (2026-12-21)
+
+### PR [#2420](https://github.com/danielmiessler/Fabric/pull/2420) by [SMAbbasHussain](https://github.com/SMAbbasHussain) and [ksylvan](https://github.com/ksylvan): fix(youtube): address playlist follow-up fixes (#2410)
+
+- Fixed YouTube playlist follow-up issues reported in #2410.
+- Simplified YouTube playlist processing by using direct boolean assignment for tool handling and removing redundant delay checks during pagination.
+- Consolidated CSV title sanitization and formula injection checks, and returned CSV writer errors directly after flushing.
+- Removed the Windows test double and skipped the affected playlist tests.
+- Simplified mock chat responses in CLI tests using inline JSON.
+
 ## v1.4.620 (2026-12-20)
 
 ### PR [#2415](https://github.com/danielmiessler/Fabric/pull/2415) by [cooldk](https://github.com/cooldk) and [ksylvan](https://github.com/ksylvan): feat: add Kunavo with chat-only model discovery
