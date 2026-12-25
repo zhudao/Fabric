@@ -1,5 +1,96 @@
 # Changelog
 
+## v1.4.638 (2026-12-24)
+
+### PR [#2462](https://github.com/danielmiessler/Fabric/pull/2462) by [lingozhi](https://github.com/lingozhi) and [ksylvan](https://github.com/ksylvan): feat(providers): add Scenepond OpenAI-compatible provider
+
+- Added Scenepond as an OpenAI-compatible provider at `https://open.scenepond.ai/v1`.
+- Scenepond now lists models with the active API key without reusing cached results from other keys.
+
+## v1.4.637 (2026-12-24)
+
+### PR [#2463](https://github.com/danielmiessler/Fabric/pull/2463) by [socaseinpoint](https://github.com/socaseinpoint): fix(youtube): keep non-Latin letters in playlist file names
+
+- Keep letters, marks and numbers of all scripts in the file names that `--playlist` writes, so a playlist with Russian, Chinese or Hindi titles no longer stops at the second video.
+- Cut these file names at 240 bytes.
+
+## v1.4.636 (2026-12-24)
+
+### PR [#2457](https://github.com/danielmiessler/Fabric/pull/2457) by [MaxUaLLM](https://github.com/MaxUaLLM): fix(youtube): decode character references in transcripts
+
+- Fix(youtube): decode character references in transcripts
+
+## v1.4.635 (2026-12-24)
+
+### PR [#2458](https://github.com/danielmiessler/Fabric/pull/2458) by [sweetyknight](https://github.com/sweetyknight) and [ksylvan](https://github.com/ksylvan): feat(providers): add Kitool with key-scoped model discovery
+
+- Added the Kitool provider with key-scoped model discovery.
+- Merged the main branch into `codex/kitool-provider` and consolidated shared key-scoped model tests.
+
+## v1.4.634 (2026-12-24)
+
+### PR [#2459](https://github.com/danielmiessler/Fabric/pull/2459) by [ksylvan](https://github.com/ksylvan): feat(providers): add Flatkey as an OpenAI-compatible provider
+
+- Added Flatkey (<https://router.flatkey.ai/v1>) to the OpenAI-compatible provider map, enabling it as a supported provider.
+- Authenticated Flatkey requests using the `FLATKEY_API_KEY` environment variable.
+- Extended the `TestCreateClient` table test to cover the new Flatkey provider.
+- Updated the three provider lists in the README to document Flatkey support.
+
+## v1.4.633 (2026-12-24)
+
+### PR [#2455](https://github.com/danielmiessler/Fabric/pull/2455) by [vermakhushboo](https://github.com/vermakhushboo), [Olostep-devs](https://github.com/Olostep-devs) and [ksylvan](https://github.com/ksylvan): feat: add Exa and Olostep web search (--exa_search, --olostep_search)
+
+- Added `--exa_search` (Exa, `EXA_API_KEY`) to search the web and return relevant passages from each page.
+- Added `--olostep_search` (Olostep, `OLOSTEP_API_KEY`) to search the web and return the full Markdown of the top pages.
+- Added `searchutil.DoLimit` and `searchutil.Section`, so both tools share the redirect-blocking client, bounded reads and result formatting.
+
+## v1.4.632 (2026-12-22)
+
+### PR [#2442](https://github.com/danielmiessler/Fabric/pull/2442) by [pcaarvalho](https://github.com/pcaarvalho): fix(core): report an empty streamed reply as an error
+
+- Fix(core): report an empty streamed reply as an error
+Without --stream, a reply with no text fails with "empty response". With
+--stream, most vendors send a final newline, so the reply was "\n", the
+check did not match, and Fabric printed a blank line and exited with 0.
+A named session also kept the blank reply.
+Ignore surrounding whitespace in the check, so both modes fail the same way.
+
+## v1.4.631 (2026-12-24)
+
+### PR [#2454](https://github.com/danielmiessler/Fabric/pull/2454) by [honqusafu-eng](https://github.com/honqusafu-eng) and [ksylvan](https://github.com/ksylvan): feat(providers): add Xindu provider
+
+- Added the Xindu provider (`https://xindu.xyz/v1`, `XINDU_API_KEY`) as an opt-in Responses API provider.
+- Listed the new Xindu provider in the project READMEs.
+- Opted Xindu into key-scoped model discovery, so each key group sees only its own models.
+
+## v1.4.630 (2026-12-24)
+
+### PR [#2453](https://github.com/danielmiessler/Fabric/pull/2453) by [honqusafu-eng](https://github.com/honqusafu-eng) and [ksylvan](https://github.com/ksylvan): feat(providers): add key-scoped model discovery and refuse redirects on direct /models fetch
+
+- Added an opt-in `KeyScopedModels` flag to `openai_compatible.ProviderConfig`, allowing flagged providers to list models through the SDK client using the active API key.
+- Ensured key-scoped providers bypass the URL-keyed model cache entirely, with no fallback on empty lists or errors.
+- Fixed unconfigured client handling so it returns a descriptive error instead of causing a nil-pointer panic.
+- Enabled key-scoped model discovery for 15 providers, including GrokAI, Mistral, Langdock, LiteLLM, Cheaper Inference, Synthorai, the New API gateways, and the LiteLLM gateways.
+- Hardened security by refusing HTTP redirects in the direct `/models` fetch clients, preventing API keys from being forwarded to another URL, with a new test pinning openai-go's cross-origin refusal behavior.
+
+## v1.4.629 (2026-12-24)
+
+### Direct commits
+
+- Fix(setup): keep saved secrets and .env entries across setup
+Bedrock setup masked saved credentials itself, and Enter wrote the mask
+to the environment. A later default-model choice then saved the mask.
+Remove Bedrock's own mask so the shared SetupQuestion prompt, which
+already hides secrets, handles it.
+SaveEnv now merges into the existing .env file instead of overwriting
+it, so entries it does not manage (FABRIC_API_KEY, FABRIC_CORS_ORIGINS,
+FABRIC_MODEL_*) survive fabric -U, --changeDefaultModel and --setup.
+An entry is removed only when its env var is empty, which is what a
+reset leaves behind.
+Default vendor/model and language resets now empty their env var so the
+merge removes the stale setting.
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+
 ## v1.4.628 (2026-12-24)
 
 ### PR [#2446](https://github.com/danielmiessler/Fabric/pull/2446) by [avirenusurya](https://github.com/avirenusurya): fix(domain): keep backslashes intact when parsing file changes

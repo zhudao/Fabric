@@ -382,6 +382,7 @@ Fabric 支持广泛的 AI 供应商：
 - DeepSeek
 - DigitalOcean
 - Eden AI
+- Flatkey
 - Fluence
 - GenMagic
 - GMI Cloud
@@ -393,6 +394,7 @@ Fabric 支持广泛的 AI 供应商：
 - Impact Relay
 - Infer
 - Inference.net
+- Kitool
 - Kunavo
 - Langdock
 - LiteLLM
@@ -416,6 +418,7 @@ Fabric 支持广泛的 AI 供应商：
 - Rapid-MLX
 - Requesty
 - RuAPI
+- Scenepond
 - Scrokroad
 - Sidehop
 - SiliconCloud
@@ -431,6 +434,7 @@ Fabric 支持广泛的 AI 供应商：
 - Vuto
 - Wiro
 - WorldRouter
+- 星渡 Xindu（Responses API，请选择当前密钥分组可用的模型）
 - Y-API
 - Z AI
 
