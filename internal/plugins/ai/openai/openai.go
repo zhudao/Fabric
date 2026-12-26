@@ -78,6 +78,8 @@ type Client struct {
 	sessionHeaderName string
 	// userAgent, when non-empty, overrides the SDK's default User-Agent header.
 	userAgent string
+	// headers are extra headers that the SDK sends with each request.
+	headers []option.RequestOption
 	// responseParamsHook, when set, changes each Responses API request after Fabric builds it.
 	responseParamsHook func(*responses.ResponseNewParams)
 }
@@ -115,6 +117,11 @@ func (o *Client) SetUserAgent(userAgent string) {
 	o.userAgent = userAgent
 }
 
+// AddHeader adds a header that the SDK sends with each request.
+func (o *Client) AddHeader(name, value string) {
+	o.headers = append(o.headers, option.WithHeader(name, value))
+}
+
 // SetResponseParamsHook sets a function that changes each Responses API
 // request after Fabric builds it. Perplexity uses it to select presets.
 func (o *Client) SetResponseParamsHook(hook func(*responses.ResponseNewParams)) {
@@ -150,7 +157,7 @@ func (o *Client) configure() (ret error) {
 	if o.ApiBaseURL.Value != "" {
 		opts = append(opts, option.WithBaseURL(o.ApiBaseURL.Value))
 	}
-	client := openai.NewClient(opts...)
+	client := openai.NewClient(append(opts, o.headers...)...)
 	o.ApiClient = &client
 
 	// httpClient serves the direct /models fetch, which bypasses the SDK.
@@ -452,6 +459,10 @@ func convertMessage(msg chat.ChatCompletionMessage) responses.ResponseInputItemU
 			case chat.ChatMessagePartTypeText:
 				parts = append(parts, responses.ResponseInputContentParamOfInputText(p.Text))
 			case chat.ChatMessagePartTypeImageURL:
+				if isPDF(p.ImageURL.URL) {
+					parts = append(parts, pdfInputPart(p.ImageURL.URL))
+					continue
+				}
 				part := responses.ResponseInputContentParamOfInputImage(responses.ResponseInputImageDetailAuto)
 				if part.OfInputImage != nil {
 					part.OfInputImage.ImageURL = openai.String(p.ImageURL.URL)
@@ -463,6 +474,19 @@ func convertMessage(msg chat.ChatCompletionMessage) responses.ResponseInputItemU
 		return responses.ResponseInputItemParamOfMessage(contentList, role)
 	}
 	return responses.ResponseInputItemParamOfMessage(result.Content, role)
+}
+
+// pdfInputPart makes an input_file part. The Responses API rejects a PDF in an input_image part.
+func pdfInputPart(url string) responses.ResponseInputContentUnionParam {
+	file := &responses.ResponseInputFileParam{}
+	if strings.HasPrefix(url, "data:") {
+		file.FileData = openai.String(url)
+		// OpenAI's examples send a file name with file_data. The chat message does not have the original name.
+		file.Filename = openai.String("attachment.pdf")
+	} else {
+		file.FileURL = openai.String(url)
+	}
+	return responses.ResponseInputContentUnionParam{OfInputFile: file}
 }
 
 func (o *Client) extractText(resp *responses.Response) (ret string) {

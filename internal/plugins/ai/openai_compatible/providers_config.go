@@ -318,6 +318,12 @@ var ProviderMap = map[string]ProviderConfig{
 		BaseURL:             "https://dashscope.aliyuncs.com/compatible-mode/v1",
 		ImplementsResponses: false,
 	},
+	"Anubis Router": {
+		Name:                "Anubis Router",
+		BaseURL:             "https://api.anubisrouter.com/v1",
+		ImplementsResponses: false,
+		KeyScopedModels:     true,
+	},
 	"Apple Foundation Models": {
 		Name:                "Apple Foundation Models",
 		BaseURL:             "http://localhost:1976/v1",
@@ -397,6 +403,11 @@ var ProviderMap = map[string]ProviderConfig{
 		Name:                "CloudGPU",
 		BaseURL:             "https://cloudgpu.app/v1",
 		ImplementsResponses: false,
+	},
+	"CommentLLM": {
+		Name:                "CommentLLM",
+		BaseURL:             "https://api.commentllm.com/v1",
+		ImplementsResponses: true,
 	},
 	"DarkAPI": {
 		Name:                "DarkAPI",
