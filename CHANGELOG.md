@@ -1,5 +1,155 @@
 # Changelog
 
+## v1.4.668 (2026-12-26)
+
+### PR [#2498](https://github.com/danielmiessler/Fabric/pull/2498) by [Seenfinity](https://github.com/Seenfinity): feat(providers): add Voight as an OpenAI-compatible provider
+
+- Feat(providers): add Voight as an OpenAI-compatible provider
+
+## v1.4.667 (2026-12-26)
+
+### PR [#2444](https://github.com/danielmiessler/Fabric/pull/2444) by [arturict](https://github.com/arturict) and [ksylvan](https://github.com/ksylvan): fix(template): let the file plugin tail read lines longer than 64 KB
+
+- Fix: `{{plugin:file:tail:PATH|N}}` reads files with a line of more than 64 KB, up to the 1 MB file limit, instead of stopping with "token too long"
+
+## v1.4.666 (2026-12-26)
+
+### PR [#2432](https://github.com/danielmiessler/Fabric/pull/2432) by [skssingh-source](https://github.com/skssingh-source) and [ksylvan](https://github.com/ksylvan): fix: pass the user input to template plugins that use {{input}}
+
+- Fabric now replaces `{{input}}` with the user's text before a template plugin runs, just as it does for extensions. For example, `{{plugin:text:lower:{{input}}}}` now returns the input in lowercase instead of an internal placeholder.
+
+## v1.4.665 (2026-12-26)
+
+### PR [#2497](https://github.com/danielmiessler/Fabric/pull/2497) by [AthrunChen](https://github.com/AthrunChen): feat(providers): add Ainestra Cloud as an OpenAI-compatible provider
+
+- Added Ainestra Cloud as an OpenAI-compatible provider.
+
+## v1.4.664 (2026-12-26)
+
+### PR [#2468](https://github.com/danielmiessler/Fabric/pull/2468) by [avirenusurya](https://github.com/avirenusurya) and [ksylvan](https://github.com/ksylvan): fix(anthropic): send the pattern of each session turn to Claude
+
+- Claude models now get the pattern, context, strategy, and language of each turn in a `--session`. Before, Claude got only those of the first turn.
+- Claude on Vertex AI now accepts local image and PDF attachments. It does not accept image or PDF URLs, and Fabric shows an error if you attach one.
+
+## v1.4.663 (2026-12-26)
+
+### PR [#2460](https://github.com/danielmiessler/Fabric/pull/2460) by [Neaj-Morshad-101](https://github.com/Neaj-Morshad-101) and [ksylvan](https://github.com/ksylvan): fix(lmstudio): return errors sent inside the response stream
+
+- Fabric now shows the errors that LM Studio sends inside a response stream. Before, it reported an empty response or accepted an incomplete reply as complete.
+
+## v1.4.662 (2026-12-26)
+
+### PR [#2492](https://github.com/danielmiessler/Fabric/pull/2492) by [JaredStivala](https://github.com/JaredStivala) and [ksylvan](https://github.com/ksylvan): feat(providers): add DropRouter as an OpenAI-compatible provider
+
+- Feat(providers): add DropRouter as an OpenAI-compatible provider
+
+## v1.4.661 (2026-12-26)
+
+### PR [#2493](https://github.com/danielmiessler/Fabric/pull/2493) by [PettingFishV](https://github.com/PettingFishV) and [ksylvan](https://github.com/ksylvan): fix(youtube): keep lines that are said again later in the plain transcript
+
+- Keep lines in the plain `-y` transcript that are said again later in the video. Only a repeat within 10 seconds is dropped, as in the transcript with timestamps.
+
+## v1.4.660 (2026-12-26)
+
+### PR [#2495](https://github.com/danielmiessler/Fabric/pull/2495) by [ksylvan](https://github.com/ksylvan): ci: restore and save a release build cache
+
+- Added build cache restoration to the release job, selecting the newest cache that matches the Go version, `go.sum`, and `.goreleaser.yaml`.
+- Wired the restored cache into GoReleaser through `GOCACHE` to speed up release builds.
+- Saved a fresh cache after each build using a key scoped to the workflow run ID, leaving the test job, release arguments, and publishing steps unchanged.
+
+### Direct commits
+
+- Docs: update README sponsor paragraph
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+
+## v1.4.659 (2026-12-26)
+
+### PR [#2494](https://github.com/danielmiessler/Fabric/pull/2494) by [ksylvan](https://github.com/ksylvan): ci: seed a release build cache and reuse it on a nearby commit
+
+- Added a CI benchmark that runs three jobs for a seed commit and a target commit: the seed job saves a dedicated GOCACHE, the baseline job builds the target using the setup-go cache, and the reuse job restores the seed cache before building the target.
+- Made both target jobs read-only, and added `seed` and `target` inputs that accept commit SHAs.
+- Extended the benchmark report to show per-step times along with total job times.
+
+## v1.4.658 (2026-12-26)
+
+### PR [#2491](https://github.com/danielmiessler/Fabric/pull/2491) by [ksylvan](https://github.com/ksylvan): ci: add a manual benchmark for a dedicated release build cache
+
+- Added a manually triggered CI workflow to benchmark release build caching, comparing the current release cache against cold and warm dedicated GOCACHE runs
+- Built a GoReleaser v2.20.7 snapshot during the benchmark without publishing any artifacts
+
+## v1.4.657 (2026-12-26)
+
+### PR [#2489](https://github.com/danielmiessler/Fabric/pull/2489) by [olivervr3](https://github.com/olivervr3): feat(providers): add Lebrel as an OpenAI-compatible provider
+
+- Feat(providers): add Lebrel as an OpenAI-compatible provider
+
+## v1.4.656 (2026-12-26)
+
+### PR [#2488](https://github.com/danielmiessler/Fabric/pull/2488) by [pcaarvalho](https://github.com/pcaarvalho) and [ksylvan](https://github.com/ksylvan): fix(codex): return the error of a failed response without streaming
+
+- Fix(codex): return the error of a failed response without streaming
+Without `-s`, a Codex response that fails on the server now returns its
+error, instead of an empty or partial answer.
+
+## v1.4.655 (2026-12-26)
+
+### PR [#2487](https://github.com/danielmiessler/Fabric/pull/2487) by [ksylvan](https://github.com/ksylvan): test: remove fixed waits from four slow tests
+
+- Set a 1ms retry wait in the Codex HTTP error test, so the SDK still retries but does not use its default backoff.
+- Used `testing/synctest` for the one-second wait between YouTube playlist pages.
+- Replaced a fixed server delay and a sleep in the OpenAI reasoning tests with signals that show each caller joined the shared discovery.
+- Kept all tests, assertions and production code. Refs #2483.
+
+## v1.4.654 (2026-12-26)
+
+### PR [#2486](https://github.com/danielmiessler/Fabric/pull/2486) by [ksylvan](https://github.com/ksylvan): ci: run the Nix formatting check in parallel with the Go tests
+
+- CI: the `Go Build` workflow runs the Nix formatting check in its own job, in parallel with the Go tests. The `Run tests` check fails if the Go job or the formatting job does not succeed.
+
+## v1.4.653 (2026-12-26)
+
+### PR [#2485](https://github.com/danielmiessler/Fabric/pull/2485) by [ksylvan](https://github.com/ksylvan): chore(web): migrate to SvelteKit 3 and TypeScript 6
+
+- Migrated the web app to SvelteKit 3 and TypeScript 6, moving configuration from `svelte.config.js` into the `sveltekit()` plugin in `vite.config.ts`, since SvelteKit 3 no longer reads `svelte.config.js`.
+- Raised the minimum supported Node.js version to 22.17 (breaking change for older environments).
+- Replaced `$app/stores` with `$app/state` and `$app/environment` with `$app/env` to match the new SvelteKit APIs.
+- Removed the `cookie` dependency overrides, as SvelteKit 3 requires `cookie` 2.
+- Extended `$app/tsconfig`, preserved `$lib` imports via an alias, and deleted the unused `jsconfig.json`. Fixes #2349.
+
+## v1.4.652 (2026-12-26)
+
+### PR [#2484](https://github.com/danielmiessler/Fabric/pull/2484) by [ksylvan](https://github.com/ksylvan): ci: keep race objects in the Go build cache
+
+- CI: the `Go Build` job keeps the race test objects in its build cache when a restored cache is more than 5 days old. The `Go Build` cache key includes `ci.yml`, so the release workflow no longer shares that cache.
+
+## v1.4.651 (2026-12-26)
+
+### PR [#2482](https://github.com/danielmiessler/Fabric/pull/2482) by [ksylvan](https://github.com/ksylvan): feat(openai): discover how each model turns reasoning off
+
+- Feature: `--thinking=off` now finds the capability of the selected model instead of using a list of model names. Fabric reads the OpenRouter model list and the public OpenAI model pages, and keeps the result in the model cache for 24 hours. New models work without a Fabric release.
+- `--thinking=off` now works for OpenRouter models that let you turn reasoning off.
+- Fabric writes a warning to stderr if a model from OpenAI or an OpenAI-compatible provider cannot turn reasoning off, or if Fabric cannot verify it. The request then uses the provider default.
+
+## v1.4.650 (2026-12-26)
+
+### PR [#2480](https://github.com/danielmiessler/Fabric/pull/2480) by [ksylvan](https://github.com/ksylvan): fix(openai): send reasoning effort "none" for --thinking=off
+
+- Fix: `--thinking=off` turns reasoning off for Dory2-Metal and for the OpenAI models that support the effort `none`, for example `gpt-5.6-terra`. Fabric sends the setting in Chat Completions and in Responses. Other models and providers get the same requests as before. Reported by [maralski](https://github.com/maralski) in [#2477](https://github.com/danielmiessler/Fabric/pull/2477).
+
+## v1.4.649 (2026-12-26)
+
+### PR [#2477](https://github.com/danielmiessler/Fabric/pull/2477) by [maralski](https://github.com/maralski): feat(providers): add Dory2-Metal as a local OpenAI-compatible provider
+
+- Add Dory2-Metal, a local server for Nemotron-Labs-Dory2.0-4B on Apple silicon, as an OpenAI-compatible provider that needs no API key.
+
+## v1.4.648 (2026-12-26)
+
+### PR [#2478](https://github.com/danielmiessler/Fabric/pull/2478) by [ksylvan](https://github.com/ksylvan): fix(code2context): scan ".git" root paths and trim -ignore patterns
+
+- Fix: `code2context` returns the files of a project when its folder path contains ".git", for example `mysite.github.io`. Credit: [#2435](https://github.com/danielmiessler/Fabric/pull/2435) by [skssingh-source](https://github.com/skssingh-source).
+- Fix: `code2context -ignore` no longer skips the whole project for an empty pattern, and a space after a comma no longer stops a pattern from matching. Credit: [#2474](https://github.com/danielmiessler/Fabric/pull/2474) by [farisbasha](https://github.com/farisbasha).
+- Fix: `code2context` does not read git metadata when the root folder is a `.git` folder or is in one.
+
 ## v1.4.647 (2026-12-25)
 
 ### PR [#2473](https://github.com/danielmiessler/Fabric/pull/2473) by [clean99](https://github.com/clean99): fix(gemini): list all models, not only the first page

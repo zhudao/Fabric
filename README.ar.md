@@ -299,6 +299,7 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - Abacus
 - AIGROW
 - AIML
+- Ainestra Cloud
 - airub
 - AIStupidLevel
 - Anubis Router
@@ -318,6 +319,8 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - DeepSeek
 - DemonRoute
 - DigitalOcean
+- Dory2-Metal
+- DropRouter
 - Eden AI
 - Flatkey
 - Fluence
@@ -334,6 +337,7 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - Kitool
 - Kunavo
 - Langdock
+- Lebrel
 - LiteLLM
 - llm.buzz
 - LLMTR
@@ -368,6 +372,7 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
 - MartLLM
 - UncensoredLabs
 - Venice AI
+- Voight
 - Vuto
 - Wiro
 - WorldRouter
