@@ -6,12 +6,14 @@
 // - YouTube API key: Optional, only needed for comments, metadata, duration, and playlists
 // - Tapline API key: Optional, gets transcripts, comments, metadata, and playlists over HTTPS
 // - TranscriptFetch API key: Optional, gets transcripts over HTTPS
+// - Suprsonic API key: Optional, gets transcripts over HTTPS
 //
 // The implementation uses yt-dlp for transcript extraction and the YouTube API
 // for comments/metadata. When a Tapline API key is set, Tapline is asked first:
 // transcripts fall back to yt-dlp, and comments, metadata, and playlists fall
 // back to the YouTube API when its key is set. TranscriptFetch, when its key is set, is asked
-// for a transcript after Tapline and before yt-dlp.
+// for a transcript after Tapline and before yt-dlp. Suprsonic, when its key is set, is asked after
+// TranscriptFetch and before yt-dlp.
 package youtube
 
 import (
@@ -39,6 +41,7 @@ import (
 	"github.com/danielmiessler/fabric/internal/i18n"
 	debuglog "github.com/danielmiessler/fabric/internal/log"
 	"github.com/danielmiessler/fabric/internal/plugins"
+	"github.com/danielmiessler/fabric/internal/tools/suprsonic"
 	"github.com/danielmiessler/fabric/internal/tools/tapline"
 	"github.com/danielmiessler/fabric/internal/tools/transcriptfetch"
 	"github.com/kballard/go-shellquote"
@@ -88,6 +91,7 @@ func NewYouTube() (ret *YouTube) {
 	ret.ApiKey = ret.AddSetupQuestion("API key", false)
 	ret.Tapline = tapline.NewClient()
 	ret.TranscriptFetch = transcriptfetch.NewClient()
+	ret.Suprsonic = suprsonic.NewClient()
 	ret.normalizeRegex = regexp.MustCompile(`[^\p{L}\p{M}\p{N}]+`)
 
 	return
@@ -104,6 +108,8 @@ type YouTube struct {
 	Tapline *tapline.Client
 	// TranscriptFetch, when its key is set, is asked for transcripts after Tapline and before yt-dlp.
 	TranscriptFetch *transcriptfetch.Client
+	// Suprsonic, when its key is set, is asked for transcripts after TranscriptFetch and before yt-dlp.
+	Suprsonic *suprsonic.Client
 
 	normalizeRegex *regexp.Regexp
 	service        *youtube.Service
@@ -346,15 +352,23 @@ func (o *YouTube) readVTTFile(filename string, withTimestamps bool) (ret string,
 	// content, such as a chorus.
 	seenSegments := make(map[string]string)
 
+	// The header, NOTE and STYLE are never inside a cue. A cue starts at its timing
+	// line and ends at an empty line. A line with only a space does not end it.
+	inCue := false
+
 	for i, line := range lines {
+		if strings.TrimSuffix(line, "\r") == "" {
+			inCue = false
+		}
 		line = strings.TrimSpace(line)
 		if line == "" || line == "WEBVTT" ||
-			strings.HasPrefix(line, "NOTE") || strings.HasPrefix(line, "STYLE") ||
-			strings.HasPrefix(line, "Kind:") || strings.HasPrefix(line, "Language:") ||
+			!inCue && (strings.HasPrefix(line, "NOTE") || strings.HasPrefix(line, "STYLE") ||
+				strings.HasPrefix(line, "Kind:") || strings.HasPrefix(line, "Language:")) ||
 			isCueIdentifier(lines, i) {
 			continue
 		}
 		if strings.Contains(line, "-->") {
+			inCue = true
 			start, _, _ := strings.Cut(line, " --> ")
 			currentTimestamp = formatVTTTimestamp(start)
 			continue

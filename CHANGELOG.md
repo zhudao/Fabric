@@ -1,5 +1,88 @@
 # Changelog
 
+## v1.4.677 (2026-12-28)
+
+### PR [#2476](https://github.com/danielmiessler/Fabric/pull/2476) by [founden-bot](https://github.com/founden-bot) and [ksylvan](https://github.com/ksylvan): feat(youtube): add Suprsonic as an opt-in transcript source
+
+- Added Suprsonic as an opt-in transcript source for YouTube processing.
+- Refactored shared transcript HTTP and WebVTT logic into `internal/tools/transcriptutil`, allowing each client to act as a transcript source and removing the need for three separate adapters.
+- Fixed Suprsonic error handling to read documented error details, report unknown caption languages, and avoid extra requests that could consume credits.
+- Removed the pricing link from HTTP 402 errors and pointed Suprsonic setup text to the vendor-neutral provider URL across all locales.
+- Localized CLI and provider errors with 48 new translation keys across 14 locales, and improved WebVTT caption handling by preserving angle brackets and arrows.
+
+## v1.4.676 (2026-12-28)
+
+### PR [#2509](https://github.com/danielmiessler/Fabric/pull/2509) by [garvit-pandia](https://github.com/garvit-pandia) and [ksylvan](https://github.com/ksylvan): fix(cli): check the -o file before calling the model
+
+- Fix(cli): check the -o file before calling the model
+- Stop with the same error before a transcription, a YouTube download or a model call when the `-o` file already exists. Before, the check came after the answer, so the calls were wasted.
+
+## v1.4.675 (2026-12-28)
+
+### PR [#2511](https://github.com/danielmiessler/Fabric/pull/2511) by [sunsiyuan](https://github.com/sunsiyuan), [technoabsurdist](https://github.com/technoabsurdist) and [ksylvan](https://github.com/ksylvan): feat(providers): add HaryAI and Wafer as OpenAI-compatible providers
+
+- Added HaryAI as an OpenAI-compatible provider. From [#2507](https://github.com/danielmiessler/Fabric/pull/2507) by [sunsiyuan](https://github.com/sunsiyuan).
+- Added Wafer as an OpenAI-compatible provider. From [#2508](https://github.com/danielmiessler/Fabric/pull/2508) by [technoabsurdist](https://github.com/technoabsurdist).
+
+## v1.4.674 (2026-12-27)
+
+### PR [#2506](https://github.com/danielmiessler/Fabric/pull/2506) by [yqc1](https://github.com/yqc1): fix(openai): report failed Responses API calls without streaming
+
+- Fix(openai): report failed Responses API calls without streaming
+Return the provider error when a non-streaming response has failed, even if it contains partial text. This keeps scripts from accepting a truncated answer as a successful result.
+
+## v1.4.673 (2026-12-27)
+
+### PR [#2504](https://github.com/danielmiessler/Fabric/pull/2504) by [boonyongyang](https://github.com/boonyongyang): fix(youtube): keep caption lines that start with NOTE, STYLE, Kind: or Language:
+
+- Keep YouTube caption lines that start with `NOTE`, `STYLE`, `Kind:` or `Language:` in transcripts, with and without timestamps.
+
+## v1.4.672 (2026-12-27)
+
+### PR [#2505](https://github.com/danielmiessler/Fabric/pull/2505) by [avirenusurya](https://github.com/avirenusurya): fix(core): keep file changes in the reply when they are not applied
+
+- Fix(core): keep file changes in the reply when they are not applied
+- Show the full reply of `create_coding_feature` when Fabric cannot parse or write its file changes. Before, the changes were removed from the output, the output file and the session, and only a warning was left.
+
+## v1.4.671 (2026-12-27)
+
+### PR [#2503](https://github.com/danielmiessler/Fabric/pull/2503) by [tiepviet](https://github.com/tiepviet): fix(core): apply variables and {{input}} to the input text when there is an attachment
+
+- Fix: with `--attachment`, apply `--input-has-vars` and the `{{input}}` of a pattern to the input text, as without an attachment
+
+## v1.4.670 (2026-12-27)
+
+### PR [#2502](https://github.com/danielmiessler/Fabric/pull/2502) by [ksylvan](https://github.com/ksylvan): ci: run the race tests in a parallel job and keep the OpenAI test local
+
+- CI: the `Go Build` workflow runs the race tests in their own job, in parallel with the other Go tests. The `Run tests` check fails if the Go, race or formatting job does not succeed.
+- The race job also hashes `go.sum` into its cache key, so that each Go job saves its own cache.
+- Replaced the real OpenAI requests in the image warning test with a local server. The test now checks the request, the returned text and the saved image.
+- Ran eight independent tests in parallel in the `fsdb`, `bedrock`, `lmstudio` and `githelper` packages. Refs #2483.
+
+## v1.4.669 (2026-12-27)
+
+### PR [#2499](https://github.com/danielmiessler/Fabric/pull/2499) by [Unwin41](https://github.com/Unwin41): fix(template): do not capitalize contraction endings in text:title
+
+- Fix: `{{plugin:text:title:...}}` gives "Don't" and "1st" instead of "Don'T" and "1St", and capitalizes single-letter words
+
+### Direct commits
+
+- Docs: update README navigation and simplify AI provider setup instructions
+
+- Rename the upgrading section link to include replacement
+
+- Add web search and prompt export navigation links
+- Remove Anubis Router and Ainestra Cloud setup instructions
+
+- Standardize Markdown formatting for the web search table
+- Docs: update README to highlight 71 new AI providers in v1.4.668
+
+- Update the AI provider count from 68 to 71
+- Highlight DropRouter, Ainestra Cloud, and Voight as new providers
+
+- Update the provider release reference to v1.4.668
+- Reorder recent major features to prioritize the latest release
+
 ## v1.4.668 (2026-12-26)
 
 ### PR [#2498](https://github.com/danielmiessler/Fabric/pull/2498) by [Seenfinity](https://github.com/Seenfinity): feat(providers): add Voight as an OpenAI-compatible provider
