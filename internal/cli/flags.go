@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -59,6 +60,7 @@ type Flags struct {
 	ChangeDefaultModel              bool                 `short:"d" long:"changeDefaultModel" description:"Change default model"`
 	YouTube                         string               `short:"y" long:"youtube" description:"YouTube video or play list \"URL\" to grab transcript, comments from it and send to chat or print it put to the console and store it in the output file"`
 	YouTubePlaylist                 bool                 `long:"playlist" description:"Prefer playlist over video if both ids are present in the URL"`
+	YouTubePlaylistSkipErrors       bool                 `long:"playlist-skip-errors" description:"Skip failed videos in a YouTube playlist and report them on stderr"`
 	YouTubeTranscript               bool                 `long:"transcript" description:"Grab transcript from YouTube video and send to chat (it is used per default)."`
 	YouTubeTranscriptWithTimestamps bool                 `long:"transcript-with-timestamps" description:"Grab transcript from YouTube video with timestamps and send to chat"`
 	YouTubeVisual                   bool                 `long:"visual" description:"Extract visual data from video using OCR and FFmpeg"`
@@ -75,6 +77,7 @@ type Flags struct {
 	ParallelSearch                  string               `long:"parallel_search" description:"Search the web using Parallel (anonymous by default) and return source excerpts"`
 	FirecrawlSearch                 string               `long:"firecrawl_search" description:"Search the web using Firecrawl and send the top pages to chat as Markdown"`
 	SearchApiSearch                 string               `long:"searchapi_search" description:"Search Google using SearchApi and send the results to chat"`
+	SerpApiSearch                   string               `long:"serpapi_search" description:"Search the web using SerpApi and return titles, links and snippets"`
 	SofyaSearch                     string               `long:"sofya_search" description:"Search the web using Sofya and send the top pages to chat as Markdown"`
 	SpecStreamSearch                string               `long:"specstream_search" description:"Search the web using SpecStream and send the top results with page passages to chat"`
 	ContextDevSearch                string               `long:"contextdev_search" description:"Search the web using Context.dev and return relevant passages"`
@@ -95,6 +98,7 @@ type Flags struct {
 	DryRun                          bool                 `long:"dry-run" description:"Show what would be sent to the model without actually sending it"`
 	Serve                           bool                 `long:"serve" description:"Serve the Fabric Rest API"`
 	ServeOllama                     bool                 `long:"serveOllama" description:"Serve the Fabric Rest API with ollama endpoints"`
+	TUI                             bool                 `long:"tui" description:"Open the interactive terminal UI"`
 	ServeAddress                    string               `long:"address" description:"The address to bind the REST API" default:"127.0.0.1:8080"`
 	ServeAPIKey                     string               `long:"api-key" env:"FABRIC_API_KEY" description:"API key used to secure server routes" default:""`
 	ServeCORSOrigins                []string             `long:"cors-origins" env:"FABRIC_CORS_ORIGINS" env-delim:"," description:"Browser origins that can call the server (repeatable; * for all)"`
@@ -454,7 +458,13 @@ func (o *Flags) BuildChatOptions() (ret *domain.ChatOptions, err error) {
 	return
 }
 
-func (o *Flags) BuildChatRequest(Meta string) (ret *domain.ChatRequest, err error) {
+// BuildChatRequest is BuildChatRequestContext without a context.
+func (o *Flags) BuildChatRequest(Meta string) (*domain.ChatRequest, error) {
+	return o.BuildChatRequestContext(context.Background(), Meta)
+}
+
+// BuildChatRequestContext builds the chat request. ctx ends the requests for URL attachments.
+func (o *Flags) BuildChatRequestContext(ctx context.Context, Meta string) (ret *domain.ChatRequest, err error) {
 	ret = &domain.ChatRequest{
 		ContextName:           o.Context,
 		SessionName:           o.Session,
@@ -474,30 +484,8 @@ func (o *Flags) BuildChatRequest(Meta string) (ret *domain.ChatRequest, err erro
 			Content: strings.TrimSpace(o.Message),
 		}
 
-		for _, attachmentValue := range o.Attachments {
-			var attachment *domain.Attachment
-			if attachment, err = domain.NewAttachment(attachmentValue); err != nil {
-				return
-			}
-			url := attachment.URL
-			if url == nil {
-				var base64Image string
-				if base64Image, err = attachment.Base64Content(); err != nil {
-					return
-				}
-				var mimeType string
-				if mimeType, err = attachment.ResolveType(); err != nil {
-					return
-				}
-				dataURL := fmt.Sprintf("data:%s;base64,%s", mimeType, base64Image)
-				url = &dataURL
-			}
-			message.MultiContent = append(message.MultiContent, chat.ChatMessagePart{
-				Type: chat.ChatMessagePartTypeImageURL,
-				ImageURL: &chat.ChatMessageImageURL{
-					URL: *url,
-				},
-			})
+		if message.MultiContent, err = o.attachmentParts(ctx); err != nil {
+			return
 		}
 	} else if o.Message != "" {
 		message = &chat.ChatCompletionMessage{
@@ -516,18 +504,48 @@ func (o *Flags) BuildChatRequest(Meta string) (ret *domain.ChatRequest, err erro
 	return
 }
 
+// attachmentParts loads the attachments of -a as message parts.
+func (o *Flags) attachmentParts(ctx context.Context) (parts []chat.ChatMessagePart, err error) {
+	for _, attachmentValue := range o.Attachments {
+		var attachment *domain.Attachment
+		if attachment, err = domain.NewAttachmentContext(ctx, attachmentValue); err != nil {
+			return
+		}
+		url := attachment.URL
+		if url == nil {
+			var base64Image string
+			if base64Image, err = attachment.Base64Content(); err != nil {
+				return
+			}
+			var mimeType string
+			if mimeType, err = attachment.ResolveType(); err != nil {
+				return
+			}
+			dataURL := fmt.Sprintf("data:%s;base64,%s", mimeType, base64Image)
+			url = &dataURL
+		}
+		parts = append(parts, chat.ChatMessagePart{
+			Type: chat.ChatMessagePartTypeImageURL,
+			ImageURL: &chat.ChatMessageImageURL{
+				URL: *url,
+			},
+		})
+	}
+	return
+}
+
 func (o *Flags) AppendMessage(message string) {
 	o.Message = AppendMessage(o.Message, message)
 }
 
 func (o *Flags) IsChatRequest() (ret bool) {
-	ret = o.Message != "" || len(o.Attachments) > 0 || o.Context != "" || o.Session != "" || o.Pattern != "" || o.Workflow != "" || o.PrintPrompt
+	ret = o.Message != "" || len(o.Attachments) > 0 || o.Context != "" || o.Session != "" || o.Pattern != "" || o.Workflow != "" || o.PrintPrompt || o.TUI
 	return
 }
 
 // isSearchOnly reports whether the run only prints the results of a search tool.
 func (o *Flags) isSearchOnly() bool {
-	return !o.IsChatRequest() && strings.TrimSpace(o.SerplySearch+o.FirecrawlSearch+o.ParallelSearch+o.SearchApiSearch+
+	return !o.IsChatRequest() && strings.TrimSpace(o.SerplySearch+o.FirecrawlSearch+o.ParallelSearch+o.SearchApiSearch+o.SerpApiSearch+
 		o.SofyaSearch+o.KeenableSearch+o.SpecStreamSearch+o.ContextDevSearch+o.TinyFishSearch+o.PerplexitySearch+o.ExaSearch+o.OlostepSearch) != ""
 }
 

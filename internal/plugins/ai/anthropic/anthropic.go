@@ -2,6 +2,7 @@ package anthropic
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
 	neturl "net/url"
 	"slices"
@@ -80,6 +81,19 @@ func SamplingOptions(opts *domain.ChatOptions) []option.RequestOption {
 		option.WithHeader("anthropic-version", LegacyAPIVersion),
 		option.WithJSONSet(key, value),
 	}
+}
+
+// samplingOptions returns the sampling options for params. With a thinking
+// budget, the API accepts only a temperature of 1 or a top_p from 0.95 to 1,
+// and gives a 400 error for other values. The Fabric defaults are not in these
+// ranges, so a request with a thinking budget sends only a valid top_p.
+//
+// https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration#sampling-parameters
+func samplingOptions(params anthropic.MessageNewParams, opts *domain.ChatOptions) []option.RequestOption {
+	if params.Thinking.OfEnabled != nil && (opts.TopP < 0.95 || opts.TopP > 1) {
+		return nil
+	}
+	return SamplingOptions(opts)
 }
 
 // These models reject the legacy `thinking.type=enabled` and `budget_tokens`
@@ -167,8 +181,6 @@ func NewClient() (ret *Client) {
 		string(anthropic.ModelClaudeOpus4_5),
 		string(anthropic.ModelClaudeHaiku4_5),
 		string(anthropic.ModelClaudeHaiku4_5_20251001),
-		string(anthropic.ModelClaudeSonnet4_5),
-		string(anthropic.ModelClaudeSonnet4_5_20250929),
 	}
 
 	// context1M is the beta header for the 1M-token context window. Models with
@@ -235,11 +247,25 @@ func (an *Client) Setup() (err error) {
 	return
 }
 
+// splitUserInfo returns raw without the user name and password. The SDK
+// puts the request URL in its error messages, so the credentials must not
+// stay in the URL. The second value is nil when raw has none.
+func splitUserInfo(raw string) (string, *neturl.Userinfo) {
+	u, err := neturl.Parse(raw)
+	if err != nil || u.User == nil {
+		return raw, nil
+	}
+	info := u.User
+	u.User = nil
+	return u.String(), info
+}
+
 func (an *Client) configure() (err error) {
 	opts := []option.RequestOption{}
 
-	if an.ApiBaseURL.Value != "" {
-		opts = append(opts, option.WithBaseURL(an.ApiBaseURL.Value))
+	baseURL, userInfo := splitUserInfo(an.ApiBaseURL.Value)
+	if baseURL != "" {
+		opts = append(opts, option.WithBaseURL(baseURL))
 	}
 
 	opts = append(opts, option.WithAPIKey(an.ApiKey.Value))
@@ -250,6 +276,12 @@ func (an *Client) configure() (err error) {
 	// The API expects one credential for each request.
 	if u, err := neturl.Parse(an.ApiBaseURL.Value); an.ApiBaseURL.Value != "" && (err != nil || u.Hostname() != anthropicHost) {
 		opts = append(opts, option.WithHeader("X-Api-Key", an.ApiKey.Value), option.WithHeaderDel("Authorization"))
+		// Go sent the credentials of the URL as Basic auth. Keep that, now that the URL has none.
+		if userInfo != nil {
+			password, _ := userInfo.Password()
+			basic := base64.StdEncoding.EncodeToString([]byte(userInfo.Username() + ":" + password))
+			opts = append(opts, option.WithHeader("Authorization", "Basic "+basic))
+		}
 	}
 
 	an.client = anthropic.NewClient(opts...)
@@ -293,7 +325,8 @@ func parseThinking(level domain.ThinkingLevel, model string) (
 			if adaptive {
 				return adaptiveThinking, effortForBudget(tokens), true
 			}
-			return anthropic.ThinkingConfigParamOfEnabled(tokens), "", true
+			// The API gives a 400 error for a budget of less than 1024 tokens.
+			return anthropic.ThinkingConfigParamOfEnabled(max(tokens, domain.TokenBudgetLow)), "", true
 		}
 	}
 	return anthropic.ThinkingConfigParamUnion{}, "", false
@@ -310,7 +343,7 @@ func (an *Client) SendStream(
 	}
 
 	params := an.buildMessageParams(messages, opts)
-	samplingOpts := SamplingOptions(opts)
+	samplingOpts := samplingOptions(params, opts)
 	betas := an.modelBetas[opts.Model]
 	stream := an.client.Messages.NewStreaming(ctx, params, withBetas(samplingOpts, betas)...)
 	if stream.Err() != nil && len(betas) > 0 {
@@ -318,6 +351,7 @@ func (an *Client) SendStream(
 		stream = an.client.Messages.NewStreaming(ctx, params, samplingOpts...)
 	}
 
+	var citations []anthropic.TextCitationUnion
 	for stream.Next() {
 		event := stream.Current()
 
@@ -326,6 +360,11 @@ func (an *Client) SendStream(
 				Type:    domain.StreamTypeContent,
 				Content: event.Delta.Text,
 			}
+		}
+
+		// Each citation comes in its own citations_delta event.
+		if event.Delta.Type == "citations_delta" {
+			citations = append(citations, anthropic.TextCitationUnion(event.Delta.Citation))
 		}
 
 		if event.Message.Usage.InputTokens != 0 || event.Message.Usage.OutputTokens != 0 {
@@ -351,6 +390,11 @@ func (an *Client) SendStream(
 
 	if streamErr := stream.Err(); streamErr != nil {
 		err = fmt.Errorf(i18n.T("anthropic_stream_error"), streamErr)
+	} else if sources := formatSources(citations); sources != "" {
+		channel <- domain.StreamUpdate{
+			Type:    domain.StreamTypeContent,
+			Content: sources,
+		}
 	}
 	close(channel)
 	return
@@ -399,6 +443,12 @@ func (an *Client) buildMessageParams(msgs []anthropic.MessageParam, opts *domain
 	if t, effort, ok := parseThinking(opts.Thinking, opts.Model); ok {
 		params.Thinking = t
 		params.OutputConfig.Effort = effort
+		// max_tokens includes the thinking tokens and must be more than the
+		// budget. The default value is for the answer, so add the budget to it.
+		// A value from the user is the limit for both and does not change.
+		if t.OfEnabled != nil && opts.MaxTokens <= 0 {
+			params.MaxTokens += t.OfEnabled.BudgetTokens
+		}
 	}
 
 	return
@@ -415,7 +465,7 @@ func (an *Client) Send(ctx context.Context, msgs []*chat.ChatCompletionMessage, 
 
 	var message *anthropic.Message
 	params := an.buildMessageParams(messages, opts)
-	samplingOpts := SamplingOptions(opts)
+	samplingOpts := samplingOptions(params, opts)
 	betas := an.modelBetas[opts.Model]
 	if message, err = an.client.Messages.New(ctx, params, withBetas(samplingOpts, betas)...); err != nil {
 		if len(betas) > 0 {
@@ -429,41 +479,44 @@ func (an *Client) Send(ctx context.Context, msgs []*chat.ChatCompletionMessage, 
 	}
 
 	var textParts []string
-	var citations []string
-	citationMap := make(map[string]bool) // To prevent duplicate citations
+	var citations []anthropic.TextCitationUnion
 
 	for _, block := range message.Content {
 		if block.Type == "text" && block.Text != "" {
 			textParts = append(textParts, block.Text)
+			citations = append(citations, block.Citations...)
+		}
+	}
 
-			for _, citation := range block.Citations {
-				if citation.Type == "web_search_result_location" {
-					citationKey := citation.URL + "|" + citation.Title
-					if !citationMap[citationKey] {
-						citationMap[citationKey] = true
-						citationText := fmt.Sprintf("- [%s](%s)", citation.Title, citation.URL)
-						if citation.CitedText != "" {
-							citationText += fmt.Sprintf(" - \"%s\"", citation.CitedText)
-						}
-						citations = append(citations, citationText)
-					}
+	ret = strings.Join(textParts, "") + formatSources(citations)
+
+	return
+}
+
+// formatSources returns the sources section for the web search citations of a
+// reply, without duplicates. It returns an empty string if there are none.
+func formatSources(citations []anthropic.TextCitationUnion) string {
+	var sources []string
+	citationMap := make(map[string]bool) // To prevent duplicate citations
+
+	for _, citation := range citations {
+		if citation.Type == "web_search_result_location" {
+			citationKey := citation.URL + "|" + citation.Title
+			if !citationMap[citationKey] {
+				citationMap[citationKey] = true
+				citationText := fmt.Sprintf("- [%s](%s)", citation.Title, citation.URL)
+				if citation.CitedText != "" {
+					citationText += fmt.Sprintf(" - \"%s\"", citation.CitedText)
 				}
+				sources = append(sources, citationText)
 			}
 		}
 	}
 
-	var resultBuilder strings.Builder
-	resultBuilder.WriteString(strings.Join(textParts, ""))
-
-	if len(citations) > 0 {
-		resultBuilder.WriteString("\n\n")
-		resultBuilder.WriteString(sourcesHeader)
-		resultBuilder.WriteString("\n\n")
-		resultBuilder.WriteString(strings.Join(citations, "\n"))
+	if len(sources) == 0 {
+		return ""
 	}
-	ret = resultBuilder.String()
-
-	return
+	return "\n\n" + sourcesHeader + "\n\n" + strings.Join(sources, "\n")
 }
 
 // ToMessages changes chat messages into Claude messages. The VertexAI plugin

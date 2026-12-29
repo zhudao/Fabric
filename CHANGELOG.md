@@ -1,5 +1,115 @@
 # Changelog
 
+## v1.4.692 (2026-12-29)
+
+### PR [#2533](https://github.com/danielmiessler/Fabric/pull/2533) by [Malekabokhatwa](https://github.com/Malekabokhatwa): test: reset i18n state between runs and add two packages to the race job
+
+- Test: reset i18n state between runs and add two packages to the race job
+Clear the shared translator and its `sync.Once` together around every i18n test that calls `Init`, so shuffled and repeated runs no longer panic on a nil translator. The CI race job also covers the YouTube tool and the changelog generator's GitHub client.
+
+## v1.4.691 (2026-12-29)
+
+### PR [#2525](https://github.com/danielmiessler/Fabric/pull/2525) by [socaseinpoint](https://github.com/socaseinpoint) and [ksylvan](https://github.com/ksylvan): fix(anthropic): show web search sources when streaming
+
+- Fixed the Anthropic integration so web search sources are displayed when responses are streamed.
+- Merged the latest `main` branch into the `fix/anthropic-stream-sources` branch.
+- Removed the redundant `TestCitationFormatting` test and its unused `strings` import, since `TestSendAndSendStream_WebSearchSources` already covers Sources output for both `Send` and `SendStream`.
+
+## v1.4.690 (2026-12-29)
+
+### PR [#2532](https://github.com/danielmiessler/Fabric/pull/2532) by [ksylvan](https://github.com/ksylvan): ci: save the Go test caches once per 4-hour window
+
+- Keyed the `test-go` and `test-race` caches by fixed 4-hour UTC windows. A job restores the entry for its window, or the newest entry for its OS, architecture, and Go version.
+- Saved each cache only after a successful job on a push to `main`, and only when the window had no entry at restore time. The first successful save in a window wins.
+- Kept separate cache prefixes for normal, race, and release builds.
+- Marked the save steps as `continue-on-error`, so a failed save does not fail the job.
+- Disabled the `setup-go` cache and removed the steps that touched every restored file. The Go command can now trim entries that are unused for five days.
+
+## v1.4.689 (2026-12-29)
+
+### PR [#2526](https://github.com/danielmiessler/Fabric/pull/2526) by [csking2001](https://github.com/csking2001): feat(youtube): add --playlist-skip-errors for partial playlist runs
+
+- With `--playlist-skip-errors`, Fabric continues through a YouTube playlist and lists failed videos on stderr. Without the flag, it still stops at the first error.
+- If every video fails, Fabric reports all errors and exits without calling the model.
+
+## v1.4.688 (2026-12-29)
+
+### PR [#2524](https://github.com/danielmiessler/Fabric/pull/2524) by [yqc1](https://github.com/yqc1): test(cli): keep TUI model discovery offline
+
+- Test(cli): keep TUI model discovery offline
+Serve the OpenAI model list through the existing CLI test transport. Check that the TUI receives the model so a failed lookup cannot silently pass as a successful startup.
+
+## v1.4.687 (2026-12-28)
+
+### PR [#2522](https://github.com/danielmiessler/Fabric/pull/2522) by [jamg26](https://github.com/jamg26): feat(providers): add OakLM as an OpenAI-compatible provider
+
+- Added OakLM as an OpenAI-compatible provider.
+
+## v1.4.686 (2026-12-28)
+
+### PR [#2518](https://github.com/danielmiessler/Fabric/pull/2518) by [dholakashyap](https://github.com/dholakashyap) and [ksylvan](https://github.com/ksylvan): fix(youtube): show the yt-dlp error when there are no subtitles
+
+- Show the error of `yt-dlp`, for example "Private video", when a YouTube video gives no subtitles. Before, the message was only "no VTT files found in directory".
+
+## v1.4.685 (2026-12-28)
+
+### PR [#2520](https://github.com/danielmiessler/Fabric/pull/2520) by [xiami-sh](https://github.com/xiami-sh) and [ksylvan](https://github.com/ksylvan): fix(ollama): report streams that end before done
+
+- Fix(ollama): report streams that end before done
+- Test(ollama): check early EOF and usage on complete streams
+
+## v1.4.684 (2026-12-28)
+
+### PR [#2519](https://github.com/danielmiessler/Fabric/pull/2519) by [dholakashyap](https://github.com/dholakashyap): fix(anthropic): send valid parameters with a thinking budget
+
+- Make `--thinking=low`, `medium`, `high` and numbers work with Claude Haiku 4.5, Opus 4.5, Sonnet 4.6 and Opus 4.6. Before, the API refused each request because of its `temperature`, `max_tokens` or budget.
+
+## v1.4.683 (2026-12-28)
+
+### PR [#2404](https://github.com/danielmiessler/Fabric/pull/2404) by [ykakade](https://github.com/ykakade) and [ksylvan](https://github.com/ksylvan): feat(cli): add an MVP terminal UI with --tui
+
+- Added `fabric --tui`, a new terminal UI built with Bubble Tea that provides four panes: a pattern list with fuzzy filtering, a model picker, an input pane, and a streaming output pane. The TUI reuses the standard chatter, so flags such as `--temperature`, `--session`, and `-v` continue to work.
+- Rebuilt the TUI on Bubble Tea v2, bubbles/v2, and lipgloss/v2, adding list filtering, a textarea with a movable cursor, a scrolling viewport with soft wrapping, and correct layout for wide characters and emoji. All TUI text was moved to i18n keys across locales.
+- Aligned TUI model routing with the CLI: `-V`, `FABRIC_MODEL_<PATTERN>`, and the default vendor behave as they do on the command line, and unsupported flags (for example `--image-file`, `--extract`, `--show-metadata`, and `--notification-command`) are now rejected up front.
+- Hardened security and error handling by masking URL credentials in provider errors, stripping bidi control characters, creating config directories as 0700 and `.env` files as 0600, adding a 30-second timeout to attachment HEAD requests, and routing debug output to a private temporary file.
+- Fixed several output and lifecycle bugs: cached vendor model-list failures are no longer printed on every REST and CLI call, canceled runs reliably report "Canceled," unfinished terminal escape sequences no longer leak stray characters, and status notices no longer overwrite the screen.
+
+## v1.4.682 (2026-12-28)
+
+### PR [#2516](https://github.com/danielmiessler/Fabric/pull/2516) by [ksylvan](https://github.com/ksylvan): chore: update Go to 1.27.5, Go modules and GitHub Actions
+
+- Update Go to 1.27.5 in `go.mod`, the Dockerfile and the Nix flake.
+- Update the Go modules to their latest compatible releases, including `anthropic-sdk-go` v2.27.0, `openai-go` v3.111.0, Gin v1.13.0 and `go-github` v94.
+- Remove the retired Claude Sonnet 4.5 models from the Anthropic model list.
+- Update the `checkout`, `setup-go`, `upload-artifact` and `goreleaser-action` GitHub Actions, and regenerate `actions.lock`.
+
+## v1.4.681 (2026-12-28)
+
+### PR [#2515](https://github.com/danielmiessler/Fabric/pull/2515) by [garvit-pandia](https://github.com/garvit-pandia) and [ksylvan](https://github.com/ksylvan): fix(cli): send attachments to the first workflow step
+
+- Fix(cli): send attachments to the first workflow step
+- Give the files from `-a` to the first step of a `--workflow` run. Before, Fabric dropped them without a warning.
+
+## v1.4.680 (2026-12-28)
+
+### PR [#2514](https://github.com/danielmiessler/Fabric/pull/2514) by [shivanshjain456](https://github.com/shivanshjain456) and [ksylvan](https://github.com/ksylvan): fix(openai,codex): report Responses API error stream events
+
+- Fix(openai,codex): report Responses API error stream events
+- Return the provider error when a Responses API stream emits a flat `error` event (type `"error"` with top-level `code` and `message`), and stop reading trailing deltas in `openai.sendStreamResponses`, `codex.Send`, and `codex.SendStream`.
+
+## v1.4.679 (2026-12-28)
+
+### PR [#2513](https://github.com/danielmiessler/Fabric/pull/2513) by [ilyazub](https://github.com/ilyazub): feat: add SerpApi web search (--serpapi_search)
+
+- Added `--serpapi_search` (SerpApi, `SERPAPI_API_KEY`, optional `SERPAPI_ENGINE`) using `searchutil.NewHTTPClient`, `searchutil.Do`, and `searchutil.Section`.
+
+## v1.4.678 (2026-12-28)
+
+### PR [#2512](https://github.com/danielmiessler/Fabric/pull/2512) by [garvit-pandia](https://github.com/garvit-pandia) and [ksylvan](https://github.com/ksylvan): fix(cli): use FABRIC_MODEL_<PATTERN> in workflow steps
+
+- Fix(cli): use FABRIC_MODEL_<PATTERN> in workflow steps
+- Use the model from `FABRIC_MODEL_<PATTERN>` for a `--workflow` step that sets no model or vendor. Before, the step ran with the default model.
+
 ## v1.4.677 (2026-12-28)
 
 ### PR [#2476](https://github.com/danielmiessler/Fabric/pull/2476) by [founden-bot](https://github.com/founden-bot) and [ksylvan](https://github.com/ksylvan): feat(youtube): add Suprsonic as an opt-in transcript source
